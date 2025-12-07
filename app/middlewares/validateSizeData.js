@@ -1,7 +1,9 @@
-export const validateSizeData = (req, res, next) => {
-  const { size } = req.body;
-  if (!size || typeof size !== "string" || !size.trim()) {
-    return res.status(400).json({ error: "La talla es obligatoria" });
-  }
-  next();
-};
+import { body } from "express-validator";
+import { handleValidationErrors } from "./handleValidationErrors";
+
+export const validateSizeData = [
+  body("size")
+    .isString().withMessage("La talla debe ser texto")
+    .notEmpty().withMessage("La talla es obligatoria"),
+  handleValidationErrors,
+];

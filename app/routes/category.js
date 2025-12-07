@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
-import { validateCategoryData } from "../middlewares/validateId.js";
+import { validateCategoryData } from "../middlewares/validateCategoryData.js"
 import { validateId } from "../middlewares/idValidation.js";
 
 import {
