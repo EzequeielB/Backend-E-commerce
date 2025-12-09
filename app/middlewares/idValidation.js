@@ -1,5 +1,5 @@
 import { param } from "express-validator";
-import { handleValidationErrors } from "./handleValidationErrors";
+import { handleValidationErrors } from "./handleValidationErrors.js";
 
 export const validateId = [
   param("id")

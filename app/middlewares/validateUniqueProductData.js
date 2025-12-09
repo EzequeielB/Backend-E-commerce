@@ -1,7 +1,5 @@
 import { body } from "express-validator";
-import { handleValidationErrors } from "./handleValidationErrors";
-
-import { body } from "express-validator";
+import { handleValidationErrors } from "./handleValidationErrors.js";
 
 export const validateUniqueProductData = [
   body("name")
