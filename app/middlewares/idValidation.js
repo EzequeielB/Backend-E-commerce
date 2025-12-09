@@ -1,8 +1,12 @@
-export const validateId = (req, res, next) => {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
-    return res.status(400).json({ error: "ID inválido" });
-  }
-  req.id = id;
-  next();
-};
+import { param } from "express-validator";
+import { handleValidationErrors } from "./handleValidationErrors.js";
+
+export const validateId = [
+  param("id")
+    .isInt().withMessage("ID inválido"),
+  handleValidationErrors,
+  (req, res, next) => {
+    req.id = Number(req.params.id);
+    next();
+  },
+];

@@ -1,52 +1,23 @@
-export const validateCartData = (req, res, next) => {
-  const { user, items } = req.body;
+import { body } from "express-validator";
+import { handleValidationErrors } from "./handleValidationErrors.js";
 
-  if (user !== undefined && user !== null) {
-    const userId = Number(user);
-    if (Number.isNaN(userId) || userId <= 0) {
-      return res.status(400).json({
-        error: "El campo 'user' debe ser un ID numérico válido mayor a 0",
-      });
-    }
-    req.body.user = { id: userId };
-  } else {
-    req.body.user = null;
-  }
+export const validateCartData = [
+  body("user")
+    .optional({ nullable: true })
+    .isInt({ min: 1 }).withMessage("El campo 'user' debe ser un ID numérico válido mayor a 0"),
 
-  if (!items || !Array.isArray(items) || items.length === 0) {
-    req.body.items = [];
-  } else {
-    const parsedItems = [];
+  body("items")
+    .optional()
+    .isArray().withMessage("El campo 'items' debe ser un array")
+    .custom((arr) =>
+      arr.every((i) =>
+        !isNaN(Number(i.id_uniqueProduct)) &&
+        Number(i.id_uniqueProduct) > 0 &&
+        !isNaN(Number(i.units)) &&
+        Number(i.units) > 0
+      )
+    )
+    .withMessage("Cada item debe tener 'id_uniqueProduct' y 'units' válidos"),
 
-    for (const i of items) {
-      const idUnique = Number(i.id_uniqueProduct);
-      const unitsNum = Number(i.units);
-
-      if (Number.isNaN(idUnique) || idUnique <= 0) {
-        return res.status(400).json({
-          error: "Cada item debe tener un 'id_uniqueProduct' numérico válido mayor a 0",
-        });
-      }
-
-      if (Number.isNaN(unitsNum) || unitsNum <= 0) {
-        return res.status(400).json({
-          error: "Cada item debe tener 'units' como número entero mayor a 0",
-        });
-      }
-
-      parsedItems.push({
-        id_uniqueProduct: idUnique,
-        units: unitsNum,
-      });
-    }
-
-    req.body.items = parsedItems;
-  }
-
-  console.log(
-    "🛒 [validateCartData] Body normalizado:",
-    JSON.stringify(req.body, null, 2)
-  );
-
-  next();
-};
+  handleValidationErrors,
+];

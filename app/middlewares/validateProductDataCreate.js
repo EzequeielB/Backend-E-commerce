@@ -1,83 +1,44 @@
-export const validateProductDataCreate = (req, res, next) => {
-  const { name, description, categories, uniqueProducts, images, offer, unit_price } = req.body;
+import { body } from "express-validator";
+import { handleValidationErrors } from "./handleValidationErrors.js";
 
-  if (!name || typeof name !== "string" || !name.trim()) {
-    return res.status(400).json({ error: "El nombre del producto es obligatorio" });
-  }
+export const validateProductDataCreate = [
+  body("name")
+    .isString().withMessage("El nombre debe ser texto")
+    .notEmpty().withMessage("El nombre del producto es obligatorio"),
 
-  if (!description || typeof description !== "string" || !description.trim()) {
-    return res.status(400).json({ error: "La descripción del producto es obligatoria" });
-  }
+  body("description")
+    .isString().withMessage("La descripción debe ser texto")
+    .notEmpty().withMessage("La descripción del producto es obligatoria"),
 
+  body("offer")
+    .optional({ nullable: true })
+    .isFloat({ min: 0 }).withMessage("El campo 'offer' debe ser un número válido mayor o igual a 0"),
 
-  if (offer === "" || offer === undefined || offer === null) {
-    req.body.offer = null; 
-  } else {
-    const offerNum = Number(offer);
-    if (Number.isNaN(offerNum) || offerNum < 0) {
-      return res.status(400).json({
-        error: "El campo 'offer' debe ser un número válido mayor o igual a 0",
-      });
-    }
-    req.body.offer = offerNum;
-  }
+  body("unit_price")
+    .isFloat({ min: 0 }).withMessage("El campo 'unit_price' debe ser un número válido mayor o igual a 0"),
 
-  const priceNum = Number(unit_price);
-  if (Number.isNaN(priceNum) || priceNum < 0) {
-    return res.status(400).json({
-      error: "El campo 'unit_price' debe ser un número válido mayor o igual a 0",
-    });
-  }
-  req.body.unit_price = priceNum;
+  body("categories")
+    .optional({ nullable: true })
+    .isArray().withMessage("El campo 'categories' debe ser un array")
+    .custom((arr) => arr.every((c) => !isNaN(Number(c)) && Number(c) > 0))
+    .withMessage("Todos los elementos de 'categories' deben ser IDs numéricos válidos"),
 
+  body("uniqueProducts")
+    .optional({ nullable: true })
+    .isArray().withMessage("El campo 'uniqueProducts' debe ser un array")
+    .custom((arr) => arr.every((u) => !isNaN(Number(u)) && Number(u) > 0))
+    .withMessage("Todos los elementos de 'uniqueProducts' deben ser IDs numéricos válidos"),
 
-if (!categories || !Array.isArray(categories) || categories.length === 0) {
-  req.body.categories = null;
-} else {
-  const parsedCategories = categories
-    .map((u) => Number(u))
-    .filter((n) => !Number.isNaN(n) && n > 0); 
+  body("images")
+    .optional()
+    .isArray().withMessage("El campo 'images' debe ser un array")
+    .custom((arr) =>
+      arr.every((img) =>
+        (typeof img === "string" && img.trim()) ||
+        (typeof img === "object" && img.url && img.url.trim())
+      )
+    )
+    .withMessage("Cada elemento de 'images' debe ser una cadena o un objeto con propiedad 'url' no vacía"),
 
-  req.body.categories = parsedCategories.length > 0
-    ? parsedCategories.map((id) => ({ id }))
-    : null;
-}
-
-if (!uniqueProducts || !Array.isArray(uniqueProducts) || uniqueProducts.length === 0) {
-  req.body.uniqueProducts = null;
-} else {
-  const parsedUniqueProducts = uniqueProducts
-    .map((u) => Number(u))
-    .filter((n) => !Number.isNaN(n) && n > 0);
-
-  req.body.uniqueProducts = parsedUniqueProducts.length > 0
-    ? parsedUniqueProducts.map((id) => ({ id }))
-    : null;
-}
-
-
-  if (images !== undefined) {
-    if (!Array.isArray(images)) {
-      return res.status(400).json({
-        error: "El campo 'images' debe ser un array",
-      });
-    }
-
-    const normalizedImages = images.map((img) => {
-      if (typeof img === "string") return img.trim();
-      if (typeof img === "object" && img.url) return img.url.trim();
-      return null;
-    });
-
-    if (normalizedImages.some((url) => !url)) {
-      return res.status(400).json({
-        error:
-          "Cada elemento de 'images' debe ser una cadena o un objeto con propiedad 'url' no vacía.",
-      });
-    }
-
-    req.body.images = normalizedImages;
-  }
-
-  next();
-};
+  handleValidationErrors,
+];
