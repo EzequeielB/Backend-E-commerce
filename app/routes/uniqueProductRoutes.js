@@ -29,6 +29,7 @@ UniqueProductRoutes.put(
   "/update/:id",
   validateId,
   validateUniqueProductData,
+  normalizeUniqueProductData,
   uniqueProductUpdate
 );
 
