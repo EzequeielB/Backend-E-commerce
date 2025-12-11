@@ -20,25 +20,14 @@ export const validateProductDataCreate = [
   body("categories")
     .optional({ nullable: true })
     .isArray().withMessage("El campo 'categories' debe ser un array")
-    .custom((arr) => arr.every((c) => !isNaN(Number(c)) && Number(c) > 0))
+    .custom((arr) => arr.every((c) => typeof c === "number" && c > 0))
     .withMessage("Todos los elementos de 'categories' deben ser IDs numéricos válidos"),
 
   body("uniqueProducts")
     .optional({ nullable: true })
     .isArray().withMessage("El campo 'uniqueProducts' debe ser un array")
-    .custom((arr) => arr.every((u) => !isNaN(Number(u)) && Number(u) > 0))
+    .custom((arr) => arr.every((u) => typeof u === "number" && u > 0))
     .withMessage("Todos los elementos de 'uniqueProducts' deben ser IDs numéricos válidos"),
-
-  body("images")
-    .optional()
-    .isArray().withMessage("El campo 'images' debe ser un array")
-    .custom((arr) =>
-      arr.every((img) =>
-        (typeof img === "string" && img.trim()) ||
-        (typeof img === "object" && img.url && img.url.trim())
-      )
-    )
-    .withMessage("Cada elemento de 'images' debe ser una cadena o un objeto con propiedad 'url' no vacía"),
 
   handleValidationErrors,
 ];

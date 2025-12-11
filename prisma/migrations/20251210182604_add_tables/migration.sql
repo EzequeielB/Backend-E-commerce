@@ -83,6 +83,7 @@ CREATE TABLE `Product` (
 CREATE TABLE `ProductImage` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `url` VARCHAR(191) NOT NULL,
+    `public_id` VARCHAR(191) NOT NULL,
     `productId` INTEGER NOT NULL,
 
     PRIMARY KEY (`id`)
