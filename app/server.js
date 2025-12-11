@@ -1,9 +1,10 @@
 import express from "express";
 import cors from "cors";
-const app = express();
 import { PORT } from "./globals/globalConstans.js";
 import routes_init from "./routes/index.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+
+const app = express();
 
 app.use(express.json());
 
@@ -15,7 +16,6 @@ app.use(
 );
 
 app.use("/api", routes_init());
-
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en el puerto ${PORT}`);

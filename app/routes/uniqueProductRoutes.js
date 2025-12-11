@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { validateId } from "../middlewares/idValidation.js";
 import { validateUniqueProductData } from "../middlewares/validateUniqueProductData.js";
+import { normalizeUniqueProductData } from "../middlewares/normalizeUniqueProductData.js";
 import {
   uniqueProductById,
   uniqueProductDelete,
@@ -20,6 +21,7 @@ UniqueProductRoutes.use(authMiddleware([1]));
 UniqueProductRoutes.post(
   "/create",
   validateUniqueProductData,
+  normalizeUniqueProductData,
   uniqueProductsCreate
 );
 UniqueProductRoutes.delete("/delete/:id", validateId, uniqueProductDelete);
@@ -27,6 +29,7 @@ UniqueProductRoutes.put(
   "/update/:id",
   validateId,
   validateUniqueProductData,
+  normalizeUniqueProductData,
   uniqueProductUpdate
 );
 

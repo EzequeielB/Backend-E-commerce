@@ -8,14 +8,12 @@ import {
 
 export const productsCreate = async (req, res, next) => {
   try {
-    const result = await createProduct(req.body);
-
-    res.status(201).json({
-      message: "Producto creado correctamente",
-      product: result,
-    });
+    const result = await createProduct(req.body, req.files || []);
+    res
+      .status(201)
+      .json({ message: "Producto creado correctamente", product: result });
   } catch (err) {
-    next(err)
+    next(err);
   }
 };
 
@@ -24,7 +22,7 @@ export const productById = async (req, res, next) => {
     const result = await searchProductById(req.params.id);
     res.status(200).json({ message: "Producto encontrado", product: result });
   } catch (err) {
-    next(err)
+    next(err);
   }
 };
 
@@ -36,13 +34,17 @@ export const productsList = async (req, res, next) => {
       products: result,
     });
   } catch (err) {
-    next(err)
+    next(err);
   }
 };
 
 export const productUpdate = async (req, res, next) => {
   try {
-    const result = await updateProduct({ id:req.params.id, data: req.body });
+    const result = await updateProduct({
+      id: req.params.id,
+      data: req.body,
+      files: req.files || [],
+    });
     res.status(200).json({ message: "Producto actualizado", product: result });
   } catch (err) {
     next(err);
